@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChurnIQ — What the model knows</title>
+    <meta name="description" content="What the model's learned: which factors drive churn and how to act on them." />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+</head>
+
+<body>
+    <div class="app-shell">
+
+        <!-- ── Sidebar ── -->
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">⚡</div>
+                <div>
+                    <div class="logo-text">ChurnIQ</div>
+                    <div class="logo-sub">Know your customers</div>
+                </div>
+            </div>
+            <div class="nav-section">
+                <div class="nav-label">Main Menu</div>
+                <a href="index.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+                <a href="predict.html" class="nav-link"><span class="nav-icon">🔮</span> Predict Churn</a>
+                <a href="insights.html" class="nav-link active"><span class="nav-icon">💡</span> AI Insights</a>
+            </div>
+            <div class="sidebar-footer">
+                <div class="version-badge">ChurnIQ · Built for teams</div>
+            </div>
+        </nav>
+
+        <!-- ── Main ── -->
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-title">
+                    <h1>What the model knows</h1>
+                    <div class="subtitle">The big picture — what actually drives churn, and what you can do about it
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="status-dot">Model Online</div>
+                </div>
+            </header>
+
+            <main class="page-body">
+
+                <!-- SHAP Global Importance -->
+                <div class="chart-card" style="margin-bottom:28px;">
+                    <div class="card-title">🧠 What really moves the needle</div>
+                    <div class="card-subtitle">The things that have the biggest say in whether a customer walks out the
+                        door or sticks around
+                    </div>
+                    <div id="global-shap-chart" style="height:460px; margin-top:8px;"></div>
+                </div>
+
+                <!-- Model Comparison -->
+                <div class="chart-card" style="margin-bottom:28px;">
+                    <div class="card-title">📄 How each model held up</div>
+                    <div class="card-subtitle">We tested three models side by side — here's how they compared</div>
+                    <div style="overflow-x:auto; margin-top:16px;">
+                        <table class="metrics-table" id="metrics-table">
+                            <thead>
+                                <tr>
+                                    <th>Model</th>
+                                    <th>Accuracy</th>
+                                    <th>Precision</th>
+                                    <th>Recall</th>
+                                    <th>F1 Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="metrics-body">
+                                <tr>
+                                    <td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">
+                                        Loading model metrics…</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Business Strategies -->
+                <div id="strategies">
+                    <div style="font-size:16px;font-weight:700;margin-bottom:4px;">So what do you actually do about it?
+                    </div>
+                    <div style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">
+                        Practical playbooks based on where each customer sits risk-wise
+                    </div>
+                    <div class="insights-grid">
+                        <div class="insight-card">
+                            <div class="insight-emoji">🔴</div>
+                            <div class="insight-title">🔴 High Risk — Jump in now</div>
+                            <div class="insight-text">
+                                Customers on a month-to-month contract, with fiber optic internet, no security add-ons,
+                                and paying by electronic check are your biggest flight risk right now. <br><br>
+                                <strong style="color:var(--text-primary)">What to try:</strong> A 20–30% discount to
+                                switch to an annual plan can work wonders. Pair it with a personal call or free Tech
+                                Support for a couple of months — sometimes just feeling heard is enough to keep someone
+                                around.
+                            </div>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-emoji">🟡</div>
+                            <div class="insight-title">🟡 Medium Risk — Worth a nudge</div>
+                            <div class="insight-text">
+                                These customers aren't unhappy — they're just a bit disengaged. They have moderate
+                                tenure, moderate bills, and haven't explored much of what you offer. <br><br>
+                                <strong style="color:var(--text-primary)">What to try:</strong> Show them something they
+                                haven't used yet. A quick email, a short survey, or a free upgrade trial is usually
+                                enough to re-ignite interest before they start looking elsewhere.
+                            </div>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-emoji">🟢</div>
+                            <div class="insight-title">🟢 Low Risk — Don't take them for granted</div>
+                            <div class="insight-text">
+                                Long-tenure customers with bundled services and annual contracts are your most loyal.
+                                They're sticking around — now's the time to make them feel appreciated. <br><br>
+                                <strong style="color:var(--text-primary)">What to try:</strong> A referral programme,
+                                early access to something new, or just a genuine thank-you. Happy customers tell their
+                                friends.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature insights cards -->
+                <div style="font-size:16px;font-weight:700;margin:32px 0 4px;">🧠 What's behind the numbers</div>
+                <div style="font-size:13px;color:var(--text-secondary);margin-bottom:20px;">
+                    Plain-English takes on what the model is actually picking up on
+                </div>
+                <div class="insights-grid" id="feature-insight-cards">
+                    <!-- Populated by JS -->
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API = '';
+
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.textContent = (type === 'error' ? '⚠ ' : '✓ ') + msg;
+            t.className = `toast ${type} show`;
+            setTimeout(() => { t.className = 'toast'; }, 3500);
+        }
+
+        // ── Feature insight descriptions ─────────────────────────────────────────────
+        const FEATURE_INSIGHTS = {
+            'tenure': { emoji: '📅', title: 'How long they\'ve been around', text: 'New customers churn far more than long-tenured ones. The first six months are the most critical window — if you can keep someone engaged early, the odds of them staying long-term go up a lot.' },
+            'Contract': { emoji: '📄', title: 'What kind of contract they\'re on', text: 'Month-to-month customers are around five times more likely to churn than those on a two-year plan. The data is pretty clear on this one — getting people onto longer contracts is the single biggest retention lever.' },
+            'Monthly Charges': { emoji: '💳', title: 'How much they\'re paying each month', text: 'Higher bills tend to mean higher churn. Customers who feel they\'re not getting value for money are the quickest to leave, especially if they can find a cheaper alternative.' },
+            'Internet Service': { emoji: '🌐', title: 'What kind of internet they have', text: 'Fiber optic customers churn more than DSL ones — probably because they\'re more tech-aware, know what else is out there, and compare prices more often.' },
+            'Online Security': { emoji: '🔒', title: 'Whether they have Online Security', text: 'Customers without an Online Security add-on churn significantly more. Bundling it in, even at a discount, is an easy win for retention.' },
+            'Tech Support': { emoji: '🛠️', title: 'Whether they have Tech Support', text: 'No tech support is a strong churn signal. When something goes wrong and there\'s no one to call, customers don\'t wait around — they leave.' },
+            'Payment Method': { emoji: '💰', title: 'How they pay', text: 'Electronic check users churn at almost double the rate of automatic payment users. Nudging people onto auto-pay isn\'t just convenient for you — it genuinely reduces churn.' },
+            'Paperless Billing': { emoji: '📧', title: 'Whether they\'re on paperless billing', text: 'Paperless billing correlates with slightly higher churn — likely because digital-first customers are more comfortable comparing options and switching.' },
+            'Total Charges': { emoji: '💵', title: 'Their total spend with you', text: 'High total charges reflect long tenure, which is protective against churn. Low totals are a warning sign — that\'s usually a new customer who hasn\'t decided yet.' },
+        };
+
+        // ── Load global SHAP ─────────────────────────────────────────────────────────
+        async function loadExplain() {
+            try {
+                const res = await fetch(`${API}/explain`);
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error);
+
+                renderGlobalShap(data.feature_names, data.shap_values);
+                renderFeatureCards(data.feature_names);
+
+            } catch (err) {
+                document.getElementById('global-shap-chart').innerHTML =
+                    `<p style="color:var(--danger);padding:20px;">Could not load SHAP data: ${err.message}</p>`;
+                showToast('SHAP data unavailable', 'error');
+            }
+        }
+
+        function renderGlobalShap(names, values) {
+            const n = names.length;
+            const colors = values.map((_, i) => {
+                const t = i / (n - 1);
+                const r = Math.round(79 + (139 - 79) * t);
+                const g = Math.round(142 + (92 - 142) * t);
+                const b = Math.round(247 + (246 - 247) * t);
+                return `rgba(${r},${g},${b},0.85)`;
+            });
+
+            Plotly.newPlot('global-shap-chart', [{
+                type: 'bar',
+                orientation: 'h',
+                x: values,
+                y: names,
+                marker: {
+                    color: colors,
+                    line: { color: 'rgba(255,255,255,0.1)', width: 1 },
+                },
+                text: values.map(v => v.toFixed(4)),
+                textposition: 'outside',
+                textfont: { color: '#8B9BC7', size: 11 },
+            }], {
+                paper_bgcolor: 'transparent',
+                plot_bgcolor: 'transparent',
+                margin: { l: 200, r: 80, t: 10, b: 40 },
+                xaxis: {
+                    title: { text: 'Mean |SHAP Value|', font: { color: '#8B9BC7' } },
+                    gridcolor: 'rgba(255,255,255,0.05)',
+                    color: '#8B9BC7',
+                },
+                yaxis: {
+                    color: '#8B9BC7',
+                    tickfont: { size: 11 },
+                    autorange: 'reversed',
+                },
+                font: { family: 'Inter', color: '#8B9BC7' },
+            }, { displayModeBar: false, responsive: true });
+        }
+
+        function renderFeatureCards(names) {
+            const container = document.getElementById('feature-insight-cards');
+            container.innerHTML = '';
+
+            // Map full SHAP names → base feature names for insight lookup
+            const baseFeatureMatch = name => {
+                for (const key of Object.keys(FEATURE_INSIGHTS)) {
+                    if (name.toLowerCase().includes(key.toLowerCase())) return FEATURE_INSIGHTS[key];
+                }
+                return null;
+            };
+
+            const seen = new Set();
+            for (const name of names) {
+                const info = baseFeatureMatch(name);
+                if (!info || seen.has(info.title)) continue;
+                seen.add(info.title);
+
+                const card = document.createElement('div');
+                card.className = 'insight-card';
+                card.innerHTML = `
+      <div class="insight-emoji">${info.emoji}</div>
+      <div class="insight-title">${info.title}</div>
+      <div class="insight-text">${info.text}</div>
+    `;
+                container.appendChild(card);
+                if (seen.size >= 6) break;
+            }
+        }
+
+        // ── Load model metrics ───────────────────────────────────────────────────────
+        async function loadMetrics() {
+            try {
+                const res = await fetch(`${API}/metrics`);
+                const data = await res.json();
+                if (!data.success) throw new Error(data.error);
+
+                const tbody = document.getElementById('metrics-body');
+                tbody.innerHTML = '';
+
+                const entries = Object.entries(data.metrics);
+                // Find best F1
+                const bestName = entries.reduce((a, b) => (a[1].f1_score > b[1].f1_score ? a : b))[0];
+
+                entries.forEach(([name, m]) => {
+                    const isBest = name === bestName;
+                    const tr = document.createElement('tr');
+                    if (isBest) tr.className = 'best-model';
+                    tr.innerHTML = `
+        <td class="model-name">
+          ${name}
+          ${isBest ? '<span class="best-badge">Best</span>' : ''}
+        </td>
+        <td class="metric-bar-cell">
+          ${(m.accuracy * 100).toFixed(1)}%
+          <div class="metric-bar"><div class="metric-bar-fill" style="width:${m.accuracy * 100}%"></div></div>
+        </td>
+        <td class="metric-bar-cell">
+          ${(m.precision * 100).toFixed(1)}%
+          <div class="metric-bar"><div class="metric-bar-fill" style="width:${m.precision * 100}%"></div></div>
+        </td>
+        <td class="metric-bar-cell">
+          ${(m.recall * 100).toFixed(1)}%
+          <div class="metric-bar"><div class="metric-bar-fill" style="width:${m.recall * 100}%"></div></div>
+        </td>
+        <td class="metric-bar-cell">
+          ${(m.f1_score * 100).toFixed(1)}%
+          <div class="metric-bar"><div class="metric-bar-fill" style="width:${m.f1_score * 100}%"></div></div>
+        </td>
+      `;
+                    tbody.appendChild(tr);
+                });
+
+            } catch (err) {
+                document.getElementById('metrics-body').innerHTML =
+                    `<tr><td colspan="5" style="color:var(--danger);text-align:center;padding:20px;">Could not load metrics: ${err.message}</td></tr>`;
+                showToast('Metrics unavailable', 'error');
+            }
+        }
+
+        loadExplain();
+        loadMetrics();
+    </script>
+</body>
+
+</html>

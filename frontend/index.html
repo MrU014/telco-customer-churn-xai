@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChurnIQ — Dashboard</title>
+  <meta name="description" content="AI-powered customer churn prediction and analytics dashboard." />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <!-- ── Sidebar ── -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">⚡</div>
+        <div>
+          <div class="logo-text">ChurnIQ</div>
+          <div class="logo-sub">Know your customers</div>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">Main Menu</div>
+        <a href="index.html" class="nav-link active" id="nav-dashboard">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <a href="predict.html" class="nav-link" id="nav-predict">
+          <span class="nav-icon">🔮</span> Predict Churn
+        </a>
+        <a href="insights.html" class="nav-link" id="nav-insights">
+          <span class="nav-icon">💡</span> AI Insights
+        </a>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="version-badge">ChurnIQ · Built for teams</div>
+      </div>
+    </nav>
+
+    <!-- ── Main ── -->
+    <div class="main-content">
+
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1>What's going on</h1>
+          <div class="subtitle">Here's a snapshot of how your customers are doing right now</div>
+        </div>
+        <div class="topbar-right">
+          <div class="status-dot">Model Online</div>
+        </div>
+      </header>
+
+      <!-- Page Body -->
+      <main class="page-body">
+
+        <!-- KPI Cards -->
+        <div class="kpi-grid" id="kpi-grid">
+          <div class="kpi-card" style="--glow-color: rgba(79,142,247,0.15)">
+            <div class="kpi-icon">👥</div>
+            <div class="kpi-value skeleton" id="kpi-total" style="min-height:36px;min-width:80px;">&nbsp;</div>
+            <div class="kpi-label">Total Customers</div>
+          </div>
+          <div class="kpi-card" style="--glow-color: rgba(239,68,68,0.15)">
+            <div class="kpi-icon">📉</div>
+            <div class="kpi-value skeleton" id="kpi-churn-rate" style="min-height:36px;min-width:60px;">&nbsp;</div>
+            <div class="kpi-label">Churn Rate</div>
+            <div class="kpi-delta negative" id="kpi-churn-delta"></div>
+          </div>
+          <div class="kpi-card" style="--glow-color: rgba(239,68,68,0.15)">
+            <div class="kpi-icon">🔴</div>
+            <div class="kpi-value skeleton" id="kpi-high-risk" style="min-height:36px;min-width:60px;">&nbsp;</div>
+            <div class="kpi-label">High-Risk Customers</div>
+          </div>
+          <div class="kpi-card" style="--glow-color: rgba(16,185,129,0.15)">
+            <div class="kpi-icon">🏆</div>
+            <div class="kpi-value skeleton" id="kpi-accuracy" style="min-height:36px;min-width:60px;">&nbsp;</div>
+            <div class="kpi-label">Model Accuracy</div>
+            <div class="kpi-delta positive" id="kpi-model-name"></div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-grid">
+          <!-- Churn Distribution Pie -->
+          <div class="chart-card">
+            <div class="card-title">⬤ Who stayed, who left</div>
+            <div class="card-subtitle">A breakdown of customers who churned vs. those who stuck around</div>
+            <canvas id="churnPieChart" height="240"></canvas>
+          </div>
+
+          <!-- Risk Tier Bar -->
+          <div class="chart-card">
+            <div class="card-title">📊 How risky are they?</div>
+            <div class="card-subtitle">Breaking customers down by how likely they are to leave</div>
+            <canvas id="riskBarChart" height="240"></canvas>
+          </div>
+
+          <!-- Trend Line (full width) -->
+          <div class="chart-card full-width">
+            <div class="card-title">📈 Churn over time</div>
+            <div class="card-subtitle">How churn has looked over the past 6 months</div>
+            <canvas id="trendChart" height="140"></canvas>
+          </div>
+        </div>
+
+        <!-- Quick Action Row -->
+        <div class="charts-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 0;">
+          <div class="insight-card">
+            <div class="insight-emoji">🔮</div>
+            <div class="insight-title">Check a customer</div>
+            <div class="insight-text">Fill in what you know and get an instant read on whether they're likely to leave.
+            </div>
+            <a href="predict.html" class="btn btn-primary btn-sm" style="margin-top:14px;display:inline-flex;">Go to
+              Predictor →</a>
+          </div>
+          <div class="insight-card">
+            <div class="insight-emoji">💡</div>
+            <div class="insight-title">Dig into the data</div>
+            <div class="insight-text">See which factors actually drive churn and how well the model is doing overall.
+            </div>
+            <a href="insights.html" class="btn btn-secondary btn-sm" style="margin-top:14px;display:inline-flex;">View
+              Insights →</a>
+          </div>
+          <div class="insight-card">
+            <div class="insight-emoji">📋</div>
+            <div class="insight-title">What do you actually do about it?</div>
+            <div class="insight-text">Based on the data, here are practical tactics for each risk level — from customers
+              you need to call today to ones you just want to keep happy.</div>
+            <a href="insights.html#strategies" class="btn btn-secondary btn-sm"
+              style="margin-top:14px;display:inline-flex;">View Strategies →</a>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API = '';  // relative to current origin
+
+    // ── Helpers ──────────────────────────────────────────────────────────────────
+    function showToast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = (type === 'error' ? '⚠ ' : '✓ ') + msg;
+      t.className = `toast ${type} show`;
+      setTimeout(() => { t.className = 'toast'; }, 3500);
+    }
+
+    function animateValue(el, end, suffix = '', decimals = 0) {
+      el.classList.remove('skeleton');
+      const start = 0;
+      const duration = 1000;
+      const step = timestamp => {
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const value = start + (end - start) * easeOut(progress);
+        el.textContent = value.toFixed(decimals) + suffix;
+        if (progress < 1) requestAnimationFrame(step);
+      };
+      const easeOut = t => 1 - Math.pow(1 - t, 3);
+      let startTime;
+      requestAnimationFrame(ts => { startTime = ts; step(ts); });
+    }
+
+    // ── Chart defaults ────────────────────────────────────────────────────────────
+    Chart.defaults.color = '#8B9BC7';
+    Chart.defaults.font.family = 'Inter';
+
+    // ── Fetch and render dashboard ────────────────────────────────────────────────
+    async function loadDashboard() {
+      try {
+        const res = await fetch(`${API}/dashboard-data`);
+        const data = await res.json();
+
+        // KPI
+        animateValue(document.getElementById('kpi-total'), data.total_customers, '');
+        animateValue(document.getElementById('kpi-churn-rate'), data.churn_rate, '%', 1);
+        animateValue(document.getElementById('kpi-high-risk'), data.high_risk, '');
+        animateValue(document.getElementById('kpi-accuracy'), data.model_accuracy, '%', 1);
+
+        document.getElementById('kpi-churn-delta').textContent = `↑ vs industry avg 19%`;
+        document.getElementById('kpi-model-name').textContent = `✦ ${data.best_model}`;
+
+        // Pie chart
+        new Chart(document.getElementById('churnPieChart'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Retained', 'Churned'],
+            datasets: [{
+              data: [data.retained, data.churned],
+              backgroundColor: ['rgba(16,185,129,0.85)', 'rgba(239,68,68,0.85)'],
+              borderColor: ['rgba(16,185,129,0.3)', 'rgba(239,68,68,0.3)'],
+              borderWidth: 1,
+              hoverOffset: 8,
+            }],
+          },
+          options: {
+            responsive: true,
+            cutout: '68%',
+            plugins: {
+              legend: { position: 'bottom', labels: { padding: 20, usePointStyle: true } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => ` ${ctx.label}: ${ctx.parsed.toLocaleString()} (${(ctx.parsed / data.total_customers * 100).toFixed(1)}%)`,
+                },
+              },
+            },
+          },
+        });
+
+        // Risk bar chart
+        new Chart(document.getElementById('riskBarChart'), {
+          type: 'bar',
+          data: {
+            labels: ['🔴 High Risk', '🟡 Medium Risk', '🟢 Low Risk'],
+            datasets: [{
+              label: 'Customers',
+              data: [data.high_risk, data.medium_risk, data.low_risk],
+              backgroundColor: [
+                'rgba(239,68,68,0.75)',
+                'rgba(245,158,11,0.75)',
+                'rgba(16,185,129,0.75)',
+              ],
+              borderColor: ['#EF4444', '#F59E0B', '#10B981'],
+              borderWidth: 1,
+              borderRadius: 6,
+            }],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: {
+                grid: { color: 'rgba(255,255,255,0.05)' },
+                ticks: { color: '#8B9BC7' },
+              },
+              x: {
+                grid: { display: false },
+                ticks: { color: '#8B9BC7' },
+              },
+            },
+          },
+        });
+
+        // Trend line
+        new Chart(document.getElementById('trendChart'), {
+          type: 'line',
+          data: {
+            labels: data.trend_months,
+            datasets: [{
+              label: 'Churn Rate %',
+              data: data.trend_churn,
+              borderColor: '#4F8EF7',
+              backgroundColor: 'rgba(79,142,247,0.10)',
+              borderWidth: 2,
+              pointBackgroundColor: '#4F8EF7',
+              pointRadius: 4,
+              fill: true,
+              tension: 0.4,
+            }],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: {
+                grid: { color: 'rgba(255,255,255,0.05)' },
+                ticks: { color: '#8B9BC7', callback: v => v + '%' },
+              },
+              x: {
+                grid: { color: 'rgba(255,255,255,0.03)' },
+                ticks: { color: '#8B9BC7' },
+              },
+            },
+          },
+        });
+
+      } catch (err) {
+        showToast('Could not reach API. Is the server running?', 'error');
+        console.error(err);
+        // Show placeholder values
+        ['kpi-total', 'kpi-churn-rate', 'kpi-high-risk', 'kpi-accuracy'].forEach(id => {
+          const el = document.getElementById(id);
+          el.classList.remove('skeleton');
+          el.textContent = '—';
+        });
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+
+</html>

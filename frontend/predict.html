@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChurnIQ — Predict Churn</title>
+    <meta name="description" content="Predict customer churn probability with AI and get SHAP-based explanations." />
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.plot.ly/plotly-2.26.0.min.js"></script>
+</head>
+
+<body>
+    <div class="app-shell">
+
+        <!-- ── Sidebar ── -->
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">⚡</div>
+                <div>
+                    <div class="logo-text">ChurnIQ</div>
+                    <div class="logo-sub">Know your customers</div>
+                </div>
+            </div>
+            <div class="nav-section">
+                <div class="nav-label">Main Menu</div>
+                <a href="index.html" class="nav-link"><span class="nav-icon">📊</span> Dashboard</a>
+                <a href="predict.html" class="nav-link active"><span class="nav-icon">🔮</span> Predict Churn</a>
+                <a href="insights.html" class="nav-link"><span class="nav-icon">💡</span> AI Insights</a>
+            </div>
+            <div class="sidebar-footer">
+                <div class="version-badge">ChurnIQ · Built for teams</div>
+            </div>
+        </nav>
+
+        <!-- ── Main ── -->
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-title">
+                    <h1>Check a customer</h1>
+                    <div class="subtitle">Fill in what you know about the customer and we'll tell you if they're at risk
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="status-dot">Model Online</div>
+                </div>
+            </header>
+
+            <main class="page-body">
+                <div class="predict-layout">
+
+                    <!-- ── Input Form ── -->
+                    <div>
+                        <div class="form-card">
+                            <div class="form-section-title">📋 Their plan</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="Contract">Contract Type</label>
+                                    <select id="Contract">
+                                        <option>Month-to-month</option>
+                                        <option>One year</option>
+                                        <option>Two year</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="PaymentMethod">Payment Method</label>
+                                    <select id="PaymentMethod">
+                                        <option>Electronic check</option>
+                                        <option>Mailed check</option>
+                                        <option>Bank transfer (automatic)</option>
+                                        <option>Credit card (automatic)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="InternetService">Internet Service</label>
+                                    <select id="InternetService">
+                                        <option>Fiber optic</option>
+                                        <option>DSL</option>
+                                        <option>No</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="PaperlessBilling">Paperless Billing</label>
+                                    <select id="PaperlessBilling">
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-section-title">💰 What they pay</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="tenure">Tenure (months)</label>
+                                    <input type="number" id="tenure" value="1" min="0" max="72" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="MonthlyCharges">Monthly Charges ($)</label>
+                                    <input type="number" id="MonthlyCharges" value="90" min="0" step="0.01" />
+                                </div>
+                                <div class="form-group full">
+                                    <label for="TotalCharges">Total Charges ($)</label>
+                                    <input type="number" id="TotalCharges" value="90" min="0" step="0.01" />
+                                </div>
+                            </div>
+
+                            <div class="form-section-title">🛡️ What they've got</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="TechSupport">Tech Support</label>
+                                    <select id="TechSupport">
+                                        <option>No</option>
+                                        <option>Yes</option>
+                                        <option>No internet service</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="OnlineSecurity">Online Security</label>
+                                    <select id="OnlineSecurity">
+                                        <option>No</option>
+                                        <option>Yes</option>
+                                        <option>No internet service</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="OnlineBackup">Online Backup</label>
+                                    <select id="OnlineBackup">
+                                        <option>No</option>
+                                        <option>Yes</option>
+                                        <option>No internet service</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="DeviceProtection">Device Protection</label>
+                                    <select id="DeviceProtection">
+                                        <option>No</option>
+                                        <option>Yes</option>
+                                        <option>No internet service</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="StreamingTV">Streaming TV</label>
+                                    <select id="StreamingTV">
+                                        <option>No</option>
+                                        <option>Yes</option>
+                                        <option>No internet service</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="StreamingMovies">Streaming Movies</label>
+                                    <select id="StreamingMovies">
+                                        <option>No</option>
+                                        <option>Yes</option>
+                                        <option>No internet service</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-section-title">👤 A bit about them</div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="gender">Gender</label>
+                                    <select id="gender">
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="SeniorCitizen">Senior Citizen</label>
+                                    <select id="SeniorCitizen">
+                                        <option value="0">No</option>
+                                        <option value="1">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="Partner">Has Partner</label>
+                                    <select id="Partner">
+                                        <option>No</option>
+                                        <option>Yes</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="Dependents">Has Dependents</label>
+                                    <select id="Dependents">
+                                        <option>No</option>
+                                        <option>Yes</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="PhoneService">Phone Service</label>
+                                    <select id="PhoneService">
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="MultipleLines">Multiple Lines</label>
+                                    <select id="MultipleLines">
+                                        <option>No</option>
+                                        <option>Yes</option>
+                                        <option>No phone service</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Action buttons -->
+                            <div class="btn-row">
+                                <button class="btn btn-primary btn-lg" id="predict-btn" onclick="submitPrediction()">
+                                    <span id="predict-btn-text">🔍 Check this customer</span>
+                                </button>
+                                <button class="btn btn-secondary" onclick="fillExample()">
+                                    Try an example
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── Result Panel ── -->
+                    <div>
+                        <div class="result-panel" id="result-panel">
+
+                            <div class="result-header">
+                                <div>
+                                    <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px;">Here's the
+                                        verdict
+                                    </div>
+                                    <div style="font-size:18px;font-weight:700;" id="result-title">Customer Analysis
+                                    </div>
+                                </div>
+                                <span class="risk-badge" id="risk-badge">—</span>
+                            </div>
+
+                            <!-- Probability gauge -->
+                            <div class="probability-gauge">
+                                <div class="gauge-label">
+                                    <span class="gauge-title">Churn Probability</span>
+                                    <span class="gauge-value" id="prob-value">0%</span>
+                                </div>
+                                <div class="gauge-track">
+                                    <div class="gauge-fill" id="gauge-fill"></div>
+                                </div>
+                            </div>
+
+                            <!-- Recommendation -->
+                            <div class="recommendation-box">
+                                <div class="rec-action" id="rec-action">—</div>
+                                <div class="rec-text" id="rec-text">—</div>
+                            </div>
+
+                            <!-- SHAP Text Explanation -->
+                            <div class="explanation-title">🧠 Why does the model think this?</div>
+                            <div class="explanation-subtitle">Breaking down what's actually driving the result</div>
+                            <div id="text-explanation"
+                                style="font-size:13px;color:var(--text-secondary);line-height:1.8;margin-bottom:16px;">
+                            </div>
+
+                            <!-- SHAP Bar Chart -->
+                            <div class="explanation-title">📊 Factor-by-factor breakdown</div>
+                            <div class="explanation-subtitle">Red bars are pushing the risk up — green ones are pulling
+                                it back down</div>
+                            <div id="shap-chart" style="height:340px;"></div>
+
+                            <!-- Export -->
+                            <div class="btn-row mt-16">
+                                <button class="btn btn-success btn-sm" onclick="downloadReport()">
+                                    📥 Save as report
+                                </button>
+                            </div>
+
+                        </div>
+
+                        <!-- Placeholder when no prediction yet -->
+                        <div id="empty-state" style="
+            display:flex; flex-direction:column; align-items:center; justify-content:center;
+            min-height:340px; color:var(--text-muted); text-align:center; gap:12px;">
+                            <div style="font-size:56px;">🔮</div>
+                            <div style="font-size:16px;font-weight:600;color:var(--text-secondary);">Fill in the form
+                                &amp; hit the button
+                            </div>
+                            <div style="font-size:13px;max-width:260px;">The results will show up right here once you
+                                run the check.</div>
+                        </div>
+                    </div>
+
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const API = '';
+
+        function showToast(msg, type = 'success') {
+            const t = document.getElementById('toast');
+            t.textContent = (type === 'error' ? '⚠ ' : '✓ ') + msg;
+            t.className = `toast ${type} show`;
+            setTimeout(() => { t.className = 'toast'; }, 3500);
+        }
+
+        function collectForm() {
+            const g = id => document.getElementById(id)?.value ?? '';
+            return {
+                tenure: parseFloat(g('tenure')) || 0,
+                MonthlyCharges: parseFloat(g('MonthlyCharges')) || 0,
+                TotalCharges: parseFloat(g('TotalCharges')) || 0,
+                Contract: g('Contract'),
+                PaymentMethod: g('PaymentMethod'),
+                InternetService: g('InternetService'),
+                PaperlessBilling: g('PaperlessBilling'),
+                TechSupport: g('TechSupport'),
+                OnlineSecurity: g('OnlineSecurity'),
+                OnlineBackup: g('OnlineBackup'),
+                DeviceProtection: g('DeviceProtection'),
+                StreamingTV: g('StreamingTV'),
+                StreamingMovies: g('StreamingMovies'),
+                gender: g('gender'),
+                SeniorCitizen: parseInt(g('SeniorCitizen')) || 0,
+                Partner: g('Partner'),
+                Dependents: g('Dependents'),
+                PhoneService: g('PhoneService'),
+                MultipleLines: g('MultipleLines'),
+            };
+        }
+
+        function setField(id, val) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.value = val;
+        }
+
+        function fillExample() {
+            // A high-risk example profile
+            setField('tenure', '2');
+            setField('MonthlyCharges', '95.50');
+            setField('TotalCharges', '191');
+            setField('Contract', 'Month-to-month');
+            setField('PaymentMethod', 'Electronic check');
+            setField('InternetService', 'Fiber optic');
+            setField('PaperlessBilling', 'Yes');
+            setField('TechSupport', 'No');
+            setField('OnlineSecurity', 'No');
+            setField('OnlineBackup', 'No');
+            setField('DeviceProtection', 'No');
+            setField('StreamingTV', 'No');
+            setField('StreamingMovies', 'No');
+            setField('gender', 'Female');
+            setField('SeniorCitizen', '0');
+            setField('Partner', 'No');
+            setField('Dependents', 'No');
+            setField('PhoneService', 'Yes');
+            setField('MultipleLines', 'No');
+            showToast('Example filled in — give it a try!');
+        }
+
+        async function submitPrediction() {
+            const btn = document.getElementById('predict-btn');
+            const btnText = document.getElementById('predict-btn-text');
+
+            // Loading state
+            btn.disabled = true;
+            btnText.innerHTML = '<div class="spinner"></div> Crunching the numbers…';
+
+            try {
+                const payload = collectForm();
+                const res = await fetch(`${API}/predict`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+
+                if (!data.success) throw new Error(data.error || 'Unknown error');
+
+                renderResult(data);
+                showToast('All done — here\'s what we found.');
+
+            } catch (err) {
+                showToast('Error: ' + err.message, 'error');
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btnText.innerHTML = '🔍 Check this customer';
+            }
+        }
+
+        function renderResult(data) {
+            const prob = (data.probability * 100).toFixed(1);
+            const tier = data.risk_tier;
+
+            // Show panel
+            document.getElementById('result-panel').classList.add('visible');
+            document.getElementById('empty-state').style.display = 'none';
+
+            // Header
+            document.getElementById('result-title').textContent = `${data.risk_icon} ${tier} Churn Risk`;
+            const badge = document.getElementById('risk-badge');
+            badge.textContent = tier;
+            badge.className = `risk-badge ${tier}`;
+
+            // Gauge
+            document.getElementById('prob-value').textContent = prob + '%';
+            const fill = document.getElementById('gauge-fill');
+            fill.className = `gauge-fill ${tier}`;
+            setTimeout(() => { fill.style.width = prob + '%'; }, 80);
+
+            // Recommendation
+            document.getElementById('rec-action').textContent = '→ ' + data.action;
+            document.getElementById('rec-text').textContent = data.recommendation;
+
+            // Text explanation (markdown-lite: bold via replace)
+            const rawText = data.text_explanation || '';
+            document.getElementById('text-explanation').innerHTML =
+                rawText.replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--text-primary)">$1</strong>')
+                    .replace(/\n/g, '<br>');
+
+            // SHAP bar chart
+            renderShapChart(data.shap_features, data.shap_values);
+        }
+
+        function renderShapChart(features, values) {
+            const colors = values.map(v => v > 0 ? 'rgba(239,68,68,0.85)' : 'rgba(16,185,129,0.85)');
+            const border = values.map(v => v > 0 ? '#EF4444' : '#10B981');
+
+            Plotly.newPlot('shap-chart', [{
+                type: 'bar',
+                orientation: 'h',
+                x: values,
+                y: features,
+                marker: { color: colors, line: { color: border, width: 1 } },
+                text: values.map(v => (v > 0 ? '+' : '') + v.toFixed(3)),
+                textposition: 'outside',
+                textfont: { color: '#8B9BC7', size: 11 },
+            }], {
+                paper_bgcolor: 'transparent',
+                plot_bgcolor: 'transparent',
+                margin: { l: 160, r: 60, t: 10, b: 30 },
+                xaxis: {
+                    gridcolor: 'rgba(255,255,255,0.05)',
+                    color: '#8B9BC7',
+                    zeroline: true,
+                    zerolinecolor: 'rgba(255,255,255,0.15)',
+                    zerolinewidth: 1,
+                },
+                yaxis: {
+                    color: '#8B9BC7',
+                    tickfont: { size: 11 },
+                    autorange: 'reversed',
+                },
+                font: { family: 'Inter', color: '#8B9BC7' },
+            }, {
+                displayModeBar: false,
+                responsive: true,
+            });
+        }
+
+        function downloadReport() {
+            const prob = document.getElementById('prob-value').textContent;
+            const tier = document.getElementById('risk-badge').textContent;
+            const rec = document.getElementById('rec-text').textContent;
+            const expln = document.getElementById('text-explanation').innerText;
+
+            const html = `
+    <html><head><title>ChurnIQ &mdash; Customer Briefing</title>
+    <style>
+      body { font-family: sans-serif; max-width: 700px; margin: 40px auto; color: #1a1a2e; }
+      h1   { color: #3B7BF5; } h2 { color: #444; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+      .badge { display:inline-block; padding:4px 14px; border-radius:100px; font-weight:700;
+               background: #fee2e2; color:#dc2626; }
+      p { line-height: 1.7; }
+    </style></head>
+    <body>
+      <h1>⚡ ChurnIQ &mdash; Customer Briefing</h1>
+      <p><strong>Pulled on:</strong> ${new Date().toLocaleString()}</p>
+      <h2>At a glance</h2>
+      <p><strong>Churn likelihood:</strong> ${prob}</p>
+      <p><strong>Risk level:</strong> <span class="badge">${tier}</span></p>
+      <h2>What we'd suggest</h2><p>${rec}</p>
+      <h2>Why the model thinks this</h2><p>${expln.replace(/\n/g, '<br>')}</p>
+      <hr><p style="color:#888;font-size:12px;">ChurnIQ &mdash; Know your customers before they're gone</p>
+    </body></html>`;
+
+            const win = window.open('', '_blank');
+            win.document.write(html);
+            win.document.close();
+            win.print();
+        }
+    </script>
+</body>
+
+</html>
